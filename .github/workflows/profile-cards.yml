@@ -1,0 +1,75 @@
+name: Profile cards
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # daily
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # Generated output is ignored so the bot's own commit can never retrigger this workflow.
+    paths-ignore:
+      - "profile/cards/**"
+      - "README.md"
+
+# Minimum permission: the job only needs to commit regenerated cards.
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false # never cancel a run that is mid-commit
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Test
+        run: npm test
+
+      # Completed contribution years never change, so they are cached between runs.
+      - uses: actions/cache@v4
+        with:
+          path: profile/data/cache
+          key: profile-data-${{ github.run_id }}
+          restore-keys: profile-data-
+
+      - name: Fetch real GitHub data
+        # Secrets are exposed to this single step only (not to npm ci / tests) and GitHub masks
+        # them in logs. fetch.mjs prefers PROFILE_TOKEN (PAT, read:user) and falls back to the
+        # built-in GITHUB_TOKEN when the secret is not set (empty string).
+        env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run fetch -- --force --require-token
+
+      - name: Render cards (refuses to publish sample data)
+        run: npm run render -- --require-data
+
+      - name: Verify dark-only output
+        run: |
+          if ls profile/cards | grep -qv -- '-dark\.svg$'; then echo "Unexpected non-dark file in profile/cards"; exit 1; fi
+          if grep -qE '<picture|<source|prefers-color-scheme|-light\.svg' README.md; then echo "README contains theme switching"; exit 1; fi
+          if grep -l 'SAMPLE DATA' profile/cards/*.svg; then echo "Sample data must never be committed"; exit 1; fi
+
+      - name: Commit only if something changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile/cards/
+          if git diff --cached --quiet; then
+            echo "No changes in generated output."
+          else
+            git commit -m "chore: update profile cards"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
