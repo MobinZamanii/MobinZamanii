@@ -1,5 +1,11 @@
 // Small, dependency-free SVG helpers shared by all card generators.
-export const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+import { layoutPixelText, GLYPH_H } from "./typography.mjs";
+
+// Typography: bitmap (pixel) type for display text, clean system fonts for reading text.
+// Web fonts cannot load inside an <img> SVG on GitHub, so only system stacks are used.
+export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+export const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+export const FONT = MONO; // backwards compatible name
 
 export const esc = (s) =>
   String(s ?? "")
@@ -21,43 +27,77 @@ export function rect(x, y, w, h, fill, { rx = 0, cls = "", delay = null, stroke 
   return `<rect ${a.join(" ")}/>`;
 }
 
-export function text(x, y, s, { size = 14, fill, weight = 400, anchor = null, cls = "", spacing = null } = {}) {
-  const a = [`x="${num(x)}"`, `y="${num(y)}"`, `font-family='${FONT}'`, `font-size="${size}"`, `fill="${fill}"`];
+export function text(x, y, s, { size = 14, fill, weight = 400, anchor = null, cls = "", spacing = null, mono = false, length = null } = {}) {
+  const a = [`x="${num(x)}"`, `y="${num(y)}"`, `font-family='${mono ? MONO : SANS}'`, `font-size="${size}"`, `fill="${fill}"`];
   if (weight !== 400) a.push(`font-weight="${weight}"`);
   if (anchor) a.push(`text-anchor="${anchor}"`);
   if (spacing) a.push(`letter-spacing="${spacing}"`);
+  if (length) a.push(`textLength="${num(length)}" lengthAdjust="spacing"`); // pins the width so neighbours (cursors) stay aligned
   if (cls) a.push(`class="${cls}"`);
   return `<text ${a.join(" ")}>${esc(s)}</text>`;
 }
 
-/** Monospace width estimate (0.6em per character). */
-export const textWidth = (s, size) => String(s).length * size * 0.6;
+/** Width in px of `s` set in the pixel font at `cell` px per square. */
+export const pixelWidth = (s, cell) => layoutPixelText(s).cols * cell;
+export const pixelHeight = (cell) => GLYPH_H * cell;
 
-export function fitText(s, size, maxWidth) {
-  const max = Math.max(1, Math.floor(maxWidth / (size * 0.6)));
+/**
+ * Pixel-font text as ONE <path> (horizontal runs of squares merged), so it stays crisp and tiny.
+ * `y` is the top of the glyph box. Letters are uppercase only.
+ */
+export function pixelText(x, y, s, { cell = 2, fill, anchor = "start", cls = "", delay = null } = {}) {
+  const { cells, cols } = layoutPixelText(String(s).toUpperCase());
+  const w = cols * cell;
+  const x0 = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+  const rows = new Map();
+  for (const c of cells) (rows.get(c.row) ?? rows.set(c.row, []).get(c.row)).push(c.col);
+  let d = "";
+  for (const [row, colsArr] of [...rows].sort((a, b) => a[0] - b[0])) {
+    colsArr.sort((a, b) => a - b);
+    let start = colsArr[0], prev = start;
+    const flush = () => { d += `M${num(x0 + start * cell)} ${num(y + row * cell)}h${num((prev - start + 1) * cell)}v${num(cell)}h${num(-(prev - start + 1) * cell)}z`; };
+    for (const col of colsArr.slice(1)) {
+      if (col === prev + 1) prev = col;
+      else { flush(); start = prev = col; }
+    }
+    flush();
+  }
+  const attrs = [`d="${d}"`, `fill="${fill}"`];
+  if (cls) attrs.push(`class="${cls}"`);
+  if (delay !== null) attrs.push(`style="animation-delay:${num(delay)}s"`);
+  return `<path ${attrs.join(" ")}/>`;
+}
+
+/** Card heading: a small accent square plus pixel-font title. */
+export function cardTitle(x, y, title, theme) {
+  return rect(x, y + 2, 10, 10, theme.accent, { rx: 1 }) + pixelText(x + 20, y, title, { cell: 2, fill: theme.text });
+}
+
+/** Estimated text width. ratio = average glyph width / font size (mono 0.6, sans ~0.58 as a safe upper bound). */
+export const textWidth = (s, size, ratio = 0.6) => String(s).length * size * ratio;
+
+export function fitText(s, size, maxWidth, ratio = 0.6) {
+  const max = Math.max(1, Math.floor(maxWidth / (size * ratio)));
   const str = String(s);
   return str.length <= max ? str : str.slice(0, Math.max(1, max - 1)).trimEnd() + "…";
 }
 
-export function wrapText(s, size, maxWidth, maxLines) {
-  const max = Math.max(1, Math.floor(maxWidth / (size * 0.6)));
+/** Greedy word wrap into at most `maxLines`; the last line gets an ellipsis if text was cut. */
+export function wrapText(s, size, maxWidth, maxLines, ratio = 0.6) {
+  const max = Math.max(1, Math.floor(maxWidth / (size * ratio)));
   const lines = [];
   let line = "";
   for (const word of String(s).split(/\s+/).filter(Boolean)) {
     if (!line) line = word;
     else if ((line + " " + word).length <= max) line += " " + word;
-    else {
-      lines.push(line);
-      line = word;
-    }
+    else { lines.push(line); line = word; }
   }
   if (line) lines.push(line);
-  if (lines.length > maxLines) {
-    const kept = lines.slice(0, maxLines);
-    kept[maxLines - 1] = fitText(kept[maxLines - 1] + "…", size, maxWidth - size * 0.6).replace(/…?$/, "") + "…";
-    return kept;
-  }
-  return lines;
+  if (lines.length <= maxLines) return lines.map((l) => (l.length > max ? fitText(l, size, maxWidth, ratio) : l));
+  const kept = lines.slice(0, maxLines);
+  const last = kept[maxLines - 1];
+  kept[maxLines - 1] = (last.length >= max ? last.slice(0, max - 1).trimEnd() : last) + "…";
+  return kept;
 }
 
 const STYLE = `
@@ -72,13 +112,15 @@ const STYLE = `
 /** Wrap a card body in a complete, self-contained SVG document. */
 export function card({ width, height, theme, title, desc, body, sample = false }) {
   const label = sample
-    ? text(width - 24, 28, "SAMPLE DATA", { size: 11, fill: theme.muted, anchor: "end", weight: 600, spacing: 1 })
+    ? rect(width - 142, 14, 118, 26, "none", { rx: 4, stroke: theme.warn }) +
+      text(width - 83, 32, "SAMPLE DATA", { size: 12, fill: theme.warn, anchor: "middle", weight: 700, spacing: 1 })
     : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t d">` +
     `<title id="t">${esc(title)}</title><desc id="d">${esc(desc)}</desc>` +
+    `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${theme.bgTop}"/><stop offset="1" stop-color="${theme.bg}"/></linearGradient></defs>` +
     `<style>${STYLE}</style>` +
-    rect(0.5, 0.5, width - 1, height - 1, theme.card, { rx: 10, stroke: theme.border }) +
+    rect(0.5, 0.5, width - 1, height - 1, "url(#bg)", { rx: 12, stroke: theme.border }) +
     body +
     label +
     `</svg>\n`

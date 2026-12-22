@@ -1,0 +1,21 @@
+{
+  "name": "mobin-github-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test",
+    "build": "npm run fetch && npm run render"
+  },
+  "dependencies": {
+    "sharp": "0.35.6",
+    "simple-icons": "14.15.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "license": "MIT",
+  "description": "Self-building pixel-square GitHub profile README"
+}

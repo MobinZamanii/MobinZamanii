@@ -6,13 +6,21 @@ This repository builds a GitHub profile README out of squares. Everything under 
 
 The profile is deliberately **dark-mode only**. There is exactly one SVG per card (`profile/cards/<card>-dark.svg`) and `README.md` references them with plain `<img>` tags: no `<picture>`, no `prefers-color-scheme` sources, no light variants. The cards carry their own dark-navy background, so they appear as dark cards on both GitHub's light and dark page themes. Every render deletes stale `*.svg` files in `profile/cards/` (for example old `*-light.svg` files), so the committed set always matches the README. Colours live in `profile/utils/colors.mjs` (a single `theme` object).
 
+## Design system
+
+- **Canvas:** every card is drawn **830 px wide**, the width of GitHub's profile README column, so text is shown at its real size (older 1280 px cards were scaled down to about 65 %). Stats and languages are full-width cards, stacked, instead of two half-width cards.
+- **Typography:** a custom **5×7 bitmap (pixel) font** for display text (card titles, labels, big numbers, percentages), set as single `<path>` shapes, so it is identical on every device and needs no font file. Reading text (project descriptions, chips, footnotes) uses the viewer's system sans-serif; the terminal and URLs use the system monospace. Web fonts cannot load inside an `<img>` SVG on GitHub, so none are used. The pixel font is uppercase only; add glyphs in `profile/utils/typography.mjs`.
+- **Scale:** display text is at least 14 px tall (pixel cell 2), numbers 28 px (cell 4), reading text 12.5–17 px; nothing is below 11 px (tested).
+- **Palette** (`profile/utils/colors.mjs`): surfaces `#111D2E → #0B1220` (subtle vertical gradient), panels `#16263A`, borders `#223A57`; text `#F1F5F9` / `#A8B7C9` / `#8093A8`; accents teal `#36CFC4`, blue `#5AA9E6`, highlight `#8BE9DF`; amber `#F2B35B` is reserved for the SAMPLE DATA tag. All text colours are tested for WCAG AA (≥ 4.5:1) on every surface, primary and secondary text for AAA (≥ 7:1). `#8093A8` replaces the suggested muted `#74869B`, which measured only 4.1:1 on panels.
+- **Narrow screens:** SVGs scale with the column (`width="100%"`), so on phones everything shrinks proportionally. The large numbers and titles stay legible; small captions become small. This cannot be avoided with images in a README.
+
 ## Local development
 
 ```bash
 npm install
 npm run render    # writes profile/cards/*-dark.svg and README.md (dark mode only)
 npm run preview   # render + writes preview.html (all cards + full README on GitHub's light and dark page backgrounds)
-npm test          # 35 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API
+npm test          # 43 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
 ```
 
 Without a token, everything renders with **clearly labelled sample data** (a `SAMPLE DATA` tag on every data card). Open `preview.html` to inspect the result; it is git-ignored and never published.
@@ -33,6 +41,7 @@ npm run render
 | Portrait | `profile/avatar.jpg`; framing via `avatarCrop` (left/top/width/height in source pixels) |
 | Header word (5×7 pixel font: A–Z, 0–9, space . / -) | `headline` |
 | Colours (single dark theme) | `profile/utils/colors.mjs` |
+| Fonts / pixel glyphs / text helpers | `profile/utils/typography.mjs`, `profile/utils/svg.mjs` |
 | A card's layout | `profile/generators/<card>.mjs` |
 
 Projects: names in `projects.pinned` come first (real description, language and stars are read from GitHub). Remaining slots are filled automatically from your public, non-fork, non-archived repos, ranked by `projects.keywords`, stars and recency.

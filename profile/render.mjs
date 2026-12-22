@@ -39,13 +39,13 @@ export async function loadData(config, dataFile = path.join(here, "data/github.j
 const img = (id, alt) => `<img src="profile/cards/${cardFile(id)}" alt="${alt}" width="100%">`;
 
 export function buildReadme(config) {
-  const half = (id, alt) => `    <td width="50%">\n      ${img(id, alt)}\n    </td>`;
   return (
     [
       img("header", `${config.name} — pixel-art profile header`),
       img("about", "About me, shown as a git log"),
       img("stack", "Technology stack"),
-      `<table>\n  <tr>\n${half("stats", "GitHub statistics")}\n${half("languages", "Programming languages")}\n  </tr>\n</table>`,
+      img("stats", "GitHub statistics"),
+      img("languages", "Programming languages"),
       img("streak", "Contribution calendar and streaks"),
       img("projects", "Selected projects"),
       img("links", "Contact and links"),

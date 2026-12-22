@@ -4,16 +4,9 @@
 
 <img src="profile/cards/stack-dark.svg" alt="Technology stack" width="100%">
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="profile/cards/stats-dark.svg" alt="GitHub statistics" width="100%">
-    </td>
-    <td width="50%">
-      <img src="profile/cards/languages-dark.svg" alt="Programming languages" width="100%">
-    </td>
-  </tr>
-</table>
+<img src="profile/cards/stats-dark.svg" alt="GitHub statistics" width="100%">
+
+<img src="profile/cards/languages-dark.svg" alt="Programming languages" width="100%">
 
 <img src="profile/cards/streak-dark.svg" alt="Contribution calendar and streaks" width="100%">
 

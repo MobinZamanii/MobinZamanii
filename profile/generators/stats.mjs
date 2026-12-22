@@ -1,40 +1,47 @@
-import { rect, text } from "../utils/svg.mjs";
+import { rect, text, pixelText } from "../utils/svg.mjs";
 
 export const id = "stats";
 
-const COLS = 3, ROWS = 8, CAP = COLS * ROWS;
+const W = 830, P = 24;
+const COLS = 3, ROWS = 6;
+export const CAP = COLS * ROWS;
 /** Log scale 0..1000 -> 0..CAP squares, so towers stay comparable between runs. */
 export const towerSquares = (v) => (v > 0 ? Math.max(1, Math.min(CAP, Math.round((CAP * Math.log10(v + 1)) / Math.log10(1001)))) : 0);
 
+const fmt = (v) => (Number.isFinite(v) ? v.toLocaleString("en-US") : "N/A");
+
 export function build({ data, theme }) {
-  const width = 630, height = 300;
   const stats = [
-    ["REPOS", data.repos],
-    ["CONTRIBS", data.contributions],
-    ["PRS", data.pullRequests],
+    ["PUBLIC REPOS", data.repos],
+    ["CONTRIBUTIONS", data.contributions],
+    ["PULL REQUESTS", data.pullRequests],
     ["ISSUES", data.issues],
-    ["STARS", data.stars],
+    ["STARS RECEIVED", data.stars],
     ["FOLLOWERS", data.followers],
   ];
-  let body = text(24, 36, "GITHUB ACTIVITY", { size: 14, fill: theme.accent, weight: 700, spacing: 1 });
-  const pitch = 17, size = 14, colW = (width - 48) / stats.length, baseY = 226;
+  let body = rect(P, 22, 10, 10, theme.accent, { rx: 1 }) + pixelText(P + 20, 20, "GITHUB ACTIVITY", { cell: 2, fill: theme.text });
+  const gap = 16, tileW = (W - P * 2 - gap * 2) / 3, tileH = 112, top = 60;
+  const pitch = 13, size = 10;
   stats.forEach(([label, value], i) => {
-    const cx = 24 + i * colW + (colW - (COLS * pitch - 3)) / 2;
+    const x = P + (i % 3) * (tileW + gap), y = top + Math.floor(i / 3) * (tileH + gap);
+    body += rect(x, y, tileW, tileH, theme.panel, { rx: 8, stroke: theme.border });
+    body += pixelText(x + 18, y + 18, label, { cell: 2, fill: theme.secondary });
+    body += pixelText(x + 18, y + 54, fmt(value), { cell: 4, fill: theme.text });
     const known = Number.isFinite(value);
     const n = known ? towerSquares(value) : 0;
-    body += text(cx + (COLS * pitch - 3) / 2, 78, known ? String(value) : "n/a", { size: 17, fill: theme.text, weight: 700, anchor: "middle" });
+    const tx = x + tileW - 18 - (COLS * pitch - 3), baseY = y + tileH - 18;
     for (let k = 0; k < CAP; k++) {
       const row = Math.floor(k / COLS), col = k % COLS;
-      const y = baseY - (row + 1) * pitch + 3;
       const filled = k < n;
-      body += rect(cx + col * pitch, y, size, size, filled ? theme.shades[Math.min(4, 1 + Math.floor(row / 2))] : theme.empty, { rx: 1, cls: filled ? "a" : "", delay: filled ? 0.05 * row + i * 0.08 : null, opacity: filled ? null : 0.55 });
+      body += rect(tx + col * pitch, baseY - (row + 1) * pitch + 3, size, size, filled ? theme.shades[1 + Math.floor(row / 2)] : theme.empty, { rx: 1, cls: filled ? "a" : "", delay: filled ? 0.05 * row + i * 0.08 : null, opacity: filled ? null : 0.6 });
     }
-    body += text(cx + (COLS * pitch - 3) / 2, 248, label, { size: 10, fill: theme.muted, anchor: "middle", weight: 600 });
   });
-  body += text(24, 276, "Repos, PRs, issues, stars, followers: public data only. Contributions: last 12 months,", { size: 9.5, fill: theme.muted });
-  body += text(24, 289, "incl. anonymous private counts only if enabled on the profile. Tower scale: log (1 → 1000).", { size: 9.5, fill: theme.muted });
+  const ny = top + 2 * tileH + gap + 28;
+  body += text(P, ny, "Repositories, pull requests, issues, stars and followers are public data only.", { size: 12.5, fill: theme.muted });
+  body += text(P, ny + 19, "Contributions cover the last 12 months and may include anonymous private counts if enabled on the profile.", { size: 12.5, fill: theme.muted });
+  body += text(P, ny + 38, "Tower height uses a logarithmic scale (1 to 1,000).", { size: 12.5, fill: theme.muted });
   return {
-    width, height, body, sample: data.sample,
+    width: W, height: ny + 38 + 24, body, sample: data.sample,
     title: "GitHub statistics",
     desc: stats.map(([l, v]) => `${l}: ${Number.isFinite(v) ? v : "unavailable"}`).join(", ") + (data.sample ? " (sample data)" : ""),
   };

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { computeStreaks, largestRemainder, normalizeLanguages, contributionLevel, calendarGrid, selectProjects, sampleData, lastYearTotal, processGitHubData } from "../profile/utils/data.mjs";
-import { towerSquares } from "../profile/generators/stats.mjs";
+import { towerSquares, CAP } from "../profile/generators/stats.mjs";
 import { validateConfig } from "../profile/utils/config.mjs";
 import fs from "node:fs/promises";
 
@@ -111,7 +111,7 @@ test("tower heights are monotonic and capped", () => {
   assert.equal(towerSquares(0), 0);
   assert.ok(towerSquares(1) >= 1);
   assert.ok(towerSquares(10) < towerSquares(100));
-  assert.equal(towerSquares(1e9), 24);
+  assert.equal(towerSquares(1e9), CAP);
 });
 
 test("config validation reports every problem", () => {

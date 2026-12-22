@@ -9,6 +9,7 @@ import { renderAll, generators, buildReadme, cardFile } from "../profile/render.
 import { loadConfig } from "../profile/utils/config.mjs";
 import { sampleData } from "../profile/utils/data.mjs";
 import { validateSvg } from "../profile/utils/svg.mjs";
+import { theme } from "../profile/utils/colors.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const profile = path.join(root, "profile");
@@ -31,7 +32,8 @@ test("renders exactly one dark-mode card per generator, all valid, all parseable
     const meta = await sharp(Buffer.from(svg)).metadata();
     assert.ok(meta.width > 0 && meta.height > 0, name);
     assert.match(svg, /prefers-reduced-motion/, `${name} must respect reduced motion`);
-    assert.match(svg, /fill="#101C2C"/, `${name} must use the dark navy card background`);
+    assert.match(svg, /fill="url\(#bg\)"/, `${name} must use the dark gradient card surface`);
+    assert.ok(svg.includes(theme.bgTop) && svg.includes(theme.bg), `${name} must use the navy palette`);
   }
 });
 
@@ -73,7 +75,9 @@ test("missing statistics render as n/a, never as invented numbers", async () => 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "cards-"));
   await renderTo(dir, { ...sampleData(config), sample: false, followers: undefined, stars: null }, config);
   const svg = await fs.readFile(path.join(dir, "cards", "stats-dark.svg"), "utf8");
-  assert.match(svg, />n\/a</);
+  assert.match(svg, /FOLLOWERS: unavailable/);
+  assert.match(svg, /STARS RECEIVED: unavailable/);
+  assert.doesNotMatch(svg, /undefined|NaN|null/);
 });
 
 test("a missing avatar falls back with a warning instead of crashing", async () => {

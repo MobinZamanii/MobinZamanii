@@ -1,31 +1,32 @@
-import { rect, text, fitText } from "../utils/svg.mjs";
+import { rect, text, pixelText, fitText } from "../utils/svg.mjs";
 import { languageColor } from "../utils/colors.mjs";
-import { normalizeLanguages, largestRemainder } from "../utils/data.mjs";
+import { normalizeLanguages } from "../utils/data.mjs";
 
 export const id = "languages";
 
+const W = 830, P = 24;
+
 export function build({ data, theme }) {
-  const width = 630, height = 300;
   const langs = normalizeLanguages(data.languages, 5);
-  let body = text(24, 36, "LANGUAGES", { size: 14, fill: theme.accent, weight: 700, spacing: 1 });
+  let body = rect(P, 22, 10, 10, theme.accent, { rx: 1 }) + pixelText(P + 20, 20, "LANGUAGES", { cell: 2, fill: theme.text });
   // 100 squares; each = 1 % of language bytes (integers sum to exactly 100).
   const cells = [];
   langs.forEach((l, i) => { for (let k = 0; k < l.percent; k++) cells.push(i); });
   for (let i = 0; i < 100; i++) {
     const idx = cells[i];
-    const fill = idx === undefined ? theme.empty : languageColor(langs[idx].name);
-    body += rect(24 + (i % 10) * 20, 54 + Math.floor(i / 10) * 20, 16, 16, fill, { rx: 1, cls: idx === undefined ? "" : "a", delay: idx === undefined ? null : i * 0.012, opacity: idx === undefined ? 0.55 : null });
+    body += rect(P + (i % 10) * 22, 60 + Math.floor(i / 10) * 22, 18, 18, idx === undefined ? theme.empty : languageColor(langs[idx].name), { rx: 2, cls: idx === undefined ? "" : "a", delay: idx === undefined ? null : i * 0.012, opacity: idx === undefined ? 0.6 : null });
   }
-  if (!langs.length) body += text(260, 100, "No language data available", { size: 12, fill: theme.muted });
+  if (!langs.length) body += text(300, 100, "No language data available", { size: 15, fill: theme.muted });
   langs.forEach((l, i) => {
-    const y = 72 + i * 28;
-    body += rect(260, y - 10, 12, 12, languageColor(l.name), { rx: 1 });
-    body += text(282, y, fitText(l.name, 12, 220), { size: 12, fill: theme.text, weight: 600 });
-    body += text(width - 24, y, `${l.percent}%`, { size: 12, fill: theme.muted, anchor: "end", weight: 600 });
+    const cy = 60 + i * 37;
+    body += rect(300, cy + 8, 14, 14, languageColor(l.name), { rx: 2 });
+    body += text(324, cy + 21, fitText(l.name, 16, 300, 0.58), { size: 16, fill: theme.text, weight: 600 });
+    body += pixelText(W - P, cy + 6, `${l.percent}%`, { cell: 3, fill: theme.text, anchor: "end" });
+    if (i < langs.length - 1) body += rect(300, cy + 34, W - P - 300, 1, theme.borderSoft);
   });
-  body += text(24, 282, "Share of bytes in public, non-fork repositories — not coding time or proficiency", { size: 9.5, fill: theme.muted });
+  body += text(P, 314, "Share of repository bytes in public, non-fork repositories. This is not coding time or proficiency.", { size: 12.5, fill: theme.muted });
   return {
-    width, height, body, sample: data.sample,
+    width: W, height: 338, body, sample: data.sample,
     title: "Programming languages",
     desc: langs.length ? langs.map((l) => `${l.name} ${l.percent}%`).join(", ") + " of repository bytes" : "No language data available",
   };
