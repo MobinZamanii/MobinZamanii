@@ -33,9 +33,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Test
-        run: npm test
-
       # Completed contribution years never change, so they are cached between runs.
       - uses: actions/cache@v4
         with:
@@ -54,6 +51,12 @@ jobs:
 
       - name: Render cards (refuses to publish sample data)
         run: npm run render -- --require-data
+
+      # Tests run on the freshly generated README and cards (not on whatever was committed), so a
+      # stale committed file can never block the run that regenerates it. Nothing is committed unless
+      # these pass. The token is not available to this step.
+      - name: Test
+        run: npm test
 
       - name: Verify dark-only output
         run: |

@@ -5,6 +5,7 @@
   "scripts": {
     "fetch": "node profile/fetch.mjs",
     "render": "node profile/render.mjs",
+    "readme": "node profile/render.mjs --readme-only",
     "preview": "node scripts/preview.mjs",
     "test": "node --test",
     "build": "npm run fetch && npm run render"

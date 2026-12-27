@@ -1,5 +1,5 @@
 // Rendering pipeline: config + data -> dark-mode SVG cards + README.md (dark mode only, by design).
-// Usage: node profile/render.mjs [--require-data]
+// Usage: node profile/render.mjs [--require-data] [--readme-only]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,11 +44,23 @@ export async function loadData(config, dataFile = path.join(here, "data/github.j
 
 const img = (id, alt) => `<img src="profile/cards/${cardFile(id)}" alt="${alt}" width="100%">`;
 
+/**
+ * README.md is generated as pure ASCII: every non-ASCII character becomes a numeric character
+ * reference (GitHub renders &#183; as the middle dot). The file therefore cannot be corrupted by an
+ * editor or shell that re-saves it as UTF-16 / ANSI, and it is valid UTF-8 by construction.
+ */
+export const toAscii = (s) => s.replace(/[^\x00-\x7f]/gu, (c) => `&#${c.codePointAt(0)};`);
+
 export function buildReadme(config) {
-  const parts = generators.map((g) => img(g.id, g.id === "header" ? `${config.name} — ${g.alt}` : g.alt));
+  const parts = generators.map((g) => img(g.id, g.id === "header" ? `${config.name} \u2014 ${g.alt}` : g.alt));
   const links = `<p align="center">${config.links.map((l) => `<a href="${l.url}">${l.label}</a>`).join(" · ")}</p>`;
   parts.splice(generators.indexOf(links_) + 1, 0, links);
-  return parts.join("\n\n") + "\n";
+  return toAscii(parts.join("\n\n") + "\n");
+}
+
+/** Writes README.md only (never touches the cards). */
+export async function writeReadme(config, file) {
+  await fs.writeFile(file, buildReadme(config), "utf8");
 }
 
 export async function renderAll({ config, data, outDir, readmePath, avatarFile, warnings = [] }) {
@@ -79,6 +91,10 @@ export async function renderAll({ config, data, outDir, readmePath, avatarFile, 
 async function main() {
   const root = path.resolve(here, "..");
   const config = await loadConfig(path.join(here, "config.json"));
+  if (process.argv.includes("--readme-only")) {
+    await writeReadme(config, path.join(root, "README.md"));
+    return console.log(`Wrote README.md (${generators.length} cards). Cards were not touched.`);
+  }
   const data = await loadData(config);
   if (data.sample && process.argv.includes("--require-data")) {
     throw new Error("No real GitHub data (profile/data/github.json missing) and --require-data was set; refusing to publish sample cards.");

@@ -2,6 +2,20 @@
 
 This repository builds a GitHub profile README out of squares. Everything under `profile/cards/` and the root `README.md` is **generated** — edit `profile/config.json` or the generators, never the SVGs.
 
+## Generated files: never edit by hand
+
+`README.md` and everything in `profile/cards/` are **generated** from one list: the `generators` array in `profile/render.mjs`. Adding or removing a card means adding or removing a generator there; the README, the SVG files and the tests follow from it. Tests fail if the README references a card that is not registered, if `profile/cards/` holds a stale or missing file, if the committed README differs from what the generator produces, or if a hand edit changed the encoding.
+
+If that test fails locally:
+
+```powershell
+git restore README.md        # discard a hand edit, or
+npm run readme               # regenerate README.md only (cards untouched)
+npm run render               # regenerate README + cards (uses sample data without a token: do not commit those cards)
+```
+
+`README.md` is written as pure ASCII (non-ASCII characters such as the middle dot become `&#183;`), so Windows editors and PowerShell cannot corrupt it. The Actions workflow fetches, **renders, then tests**, so a stale committed file can never block the run that regenerates it; nothing is committed unless the tests pass.
+
 ## Profile content (what is real, what is configured)
 
 Everything below lives in `profile/config.json` and is validated on every render (clear error messages).
@@ -42,7 +56,7 @@ The profile is deliberately **dark-mode only**. There is exactly one SVG per car
 npm install
 npm run render    # writes profile/cards/*-dark.svg and README.md (dark mode only)
 npm run preview   # render + writes preview.html (all cards + full README on GitHub's light and dark page backgrounds)
-npm test          # 67 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
+npm test          # 72 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
 ```
 
 Without a token, everything renders with **clearly labelled sample data** (a `SAMPLE DATA` tag on every data card). Open `preview.html` to inspect the result; it is git-ignored and never published.
