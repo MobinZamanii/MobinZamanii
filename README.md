@@ -1,4 +1,4 @@
-<img src="profile/cards/header-dark.svg" alt="Mobin Zamani — Pixel-art profile header" width="100%">
+﻿<img src="profile/cards/header-dark.svg" alt="Mobin Zamani — Pixel-art profile header" width="100%">
 
 <img src="profile/cards/signature-dark.svg" alt="AI × Biology: a DNA double helix that turns into a neural network" width="100%">
 
@@ -7,6 +7,8 @@
 <img src="profile/cards/expertise-dark.svg" alt="Research expertise" width="100%">
 
 <img src="profile/cards/featured-dark.svg" alt="Featured research projects" width="100%">
+
+<img src="profile/cards/projects-dark.svg" alt="GitHub projects" width="100%">
 
 <img src="profile/cards/metrics-dark.svg" alt="Research metrics" width="100%">
 
@@ -25,3 +27,4 @@
 <p align="center"><a href="https://github.com/MobinZamanii">GitHub</a> · <a href="https://www.linkedin.com/in/mobin-zamani-2b269837a/">LinkedIn</a> · <a href="mailto:mobinZ2014@gmail.com">Email</a></p>
 
 <img src="profile/cards/footer-dark.svg" alt="Git push footer" width="100%">
+
