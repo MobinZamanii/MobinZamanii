@@ -28,10 +28,14 @@ export function build({ config, data, theme }) {
     const status = STATUS[statusOf(p)];
     const url = repoUrl(config, p);
     const live = p.repo ? data.researchRepos?.[p.repo] : null;
-    const label = status.label, pw = Math.ceil(label.length * 11 * 0.68) + 24;
-    const titleLines = wrapText(p.title, 18, textW - pw - 16, 2, SANS);
+    // A status pill is shown only when a status is known; "unknown" makes no claim either way.
+    const showPill = statusOf(p) !== "unknown";
+    const label = status.label, pw = showPill ? Math.ceil(label.length * 11 * 0.68) + 24 : 0;
+    const titleLines = wrapText(p.title, 18, textW - (showPill ? pw + 16 : 0), 2, SANS);
     const ex = (titleLines.length - 1) * 22; // a long title wraps to two lines and pushes the rest down
-    const desc = p.description ? wrapText(p.description, 13.5, textW, 3, SANS) : [];
+    // The description shown on GitHub (live API data) wins; config.json is the fallback for previews.
+    const rawDesc = (live?.description || p.description || "").trim();
+    const desc = rawDesc ? wrapText(rawDesc[0].toUpperCase() + rawDesc.slice(1), 13.5, textW, 3, SANS) : [];
     let cy = y + 62 + ex + Math.max(0, desc.length - 1) * 20 + 18;
     const tech = p.tech?.length ? chipRow(p.tech, tx, cy, x + w - 20, theme, "tech") : null;
     if (tech) cy += tech.rows * 30;
@@ -42,8 +46,10 @@ export function build({ config, data, theme }) {
     body += rect(x, y + 14, 4, h - 28, theme.accent);
     body += pixelText(x + 24, y + 22, String(i + 1).padStart(2, "0"), { cell: 4, fill: theme.accent });
     // status pill (right aligned)
-    body += rect(x + w - 20 - pw, y + 18, pw, 24, "none", { rx: 5, stroke: theme[status.tone] });
-    body += text(x + w - 20 - pw / 2, y + 34, label, { size: 11, fill: theme[status.tone], weight: 700, anchor: "middle", spacing: 0.8 });
+    if (showPill) {
+      body += rect(x + w - 20 - pw, y + 18, pw, 24, "none", { rx: 5, stroke: theme[status.tone] });
+      body += text(x + w - 20 - pw / 2, y + 34, label, { size: 11, fill: theme[status.tone], weight: 700, anchor: "middle", spacing: 0.8 });
+    }
     titleLines.forEach((l, k) => (body += text(tx, y + 36 + k * 22, l, { size: 18, fill: theme.text, weight: 700 })));
     desc.forEach((l, k) => (body += text(tx, y + 62 + ex + k * 20, l, { size: 13.5, fill: theme.secondary })));
     if (tech) body += tech.svg;
@@ -70,6 +76,6 @@ export function build({ config, data, theme }) {
   return {
     width: W, height: y - blockGap + P, body,
     title: "Featured research projects",
-    desc: projects.map((p) => `${p.title} (${STATUS[statusOf(p)].label.toLowerCase()})${p.description ? ": " + p.description : ""}`).join(" "),
+    desc: projects.map((p) => `${p.title}${statusOf(p) !== "unknown" ? " (" + STATUS[statusOf(p)].label.toLowerCase() + ")" : ""}${p.description ? ": " + p.description : ""}`).join(" "),
   };
 }

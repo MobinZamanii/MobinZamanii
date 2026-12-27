@@ -18,8 +18,6 @@
 
 <img src="profile/cards/streak-dark.svg" alt="Contribution calendar and streaks" width="100%">
 
-<img src="profile/cards/projects-dark.svg" alt="More repositories on GitHub" width="100%">
-
 <img src="profile/cards/roadmap-dark.svg" alt="Research roadmap" width="100%">
 
 <img src="profile/cards/links-dark.svg" alt="Contact and links" width="100%">

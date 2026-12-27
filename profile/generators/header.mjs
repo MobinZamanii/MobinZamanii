@@ -47,7 +47,8 @@ export function build({ config, theme, avatar }) {
     body += rect(px, locY - 9, 9, 9, theme.accent, { rx: 1 });
     body += text(px + 16, locY, config.location, { size: 14.5, fill: theme.accent, weight: 600 });
   }
-  const tagY = Math.max(ay + GRID * pitch, locY) + 24;
+  const bottom = config.location ? locY : cy + 30; // no location configured: nothing is drawn and no gap is left
+  const tagY = Math.max(ay + GRID * pitch, bottom) + 24;
   const height = Math.round(tagY + 14 + 24);
   body += pixelText(28, tagY, config.tagline ?? "EVERY CONTRIBUTION IS A SQUARE", { cell: 2, fill: theme.muted });
 

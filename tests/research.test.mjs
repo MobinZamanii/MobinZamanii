@@ -93,7 +93,7 @@ test("used-in markers are derived from the featured projects, never hand-set", a
 test("metrics: paper counts are N/A until the author confirms statuses; GitHub numbers pass through", async () => {
   const c = await loadConfig(path.join(profile, "config.json"));
   const m = Object.fromEntries(researchMetrics(c, { repos: 6, stars: 3, contributions: 100 }).map((x) => [x.id, x.value]));
-  assert.deepEqual(m, { projects: 3, published: null, review: null, repos: 6, stars: 3, contributions: 100 });
+  assert.deepEqual(m, { projects: 4, published: null, review: null, repos: 6, stars: 3, contributions: 100 });
 });
 
 test("metrics: GitHub numbers that are missing stay null, never guessed", async () => {
@@ -134,16 +134,44 @@ test("fitCell shrinks big numbers instead of overflowing", () => {
 });
 
 // ---- featured research ------------------------------------------------------
-test("featured: statuses come from config only; unknown is labelled as not provided", async () => {
+test("featured: the four public repos, statuses from config only, no pill when status is unknown", async () => {
   const c = await loadConfig(path.join(profile, "config.json"));
-  assert.deepEqual(c.research.projects.map(statusOf), ["unknown", "manuscript-draft", "unknown"]);
-  assert.equal(repoUrl(c, c.research.projects[2]), null);
-  assert.equal(repoUrl(c, c.research.projects[0]), "https://github.com/MobinZamanii/CancerAI-Glioma-Segmentation");
+  assert.deepEqual(c.research.projects.map((p) => p.repo), ["CancerAI-Glioma-Segmentation", "egfr-luad-expression-ml", "wavelet-lung-nodule", "NIH-ChestNet"]);
+  assert.deepEqual(c.research.projects.map(statusOf), ["unknown", "manuscript-draft", "unknown", "unknown"]);
+  for (const p of c.research.projects) assert.equal(repoUrl(c, p), `https://github.com/MobinZamanii/${p.repo}`);
   const svg = await (await renderTo()).read("featured");
-  assert.match(svg, /STATUS NOT PROVIDED/);
   assert.match(svg, /MANUSCRIPT DRAFT/);
+  assert.doesNotMatch(svg, /STATUS NOT PROVIDED/, "unknown status makes no claim, so no pill is drawn");
+  assert.equal((svg.match(/MANUSCRIPT DRAFT/g) ?? []).length, 1);
+  for (const p of c.research.projects) assert.ok(svg.includes(p.repo), p.repo);
+});
+
+test("featured: a project without a repo says so instead of inventing a link", async () => {
+  const raw = await loadRaw();
+  raw.research.projects[3].repo = null;
+  const c = validateConfig(raw);
+  assert.equal(repoUrl(c, c.research.projects[3]), null);
+  const svg = await (await renderTo(undefined, c)).read("featured");
   assert.match(svg, /Repository: not linked yet/);
-  for (const p of c.research.projects) assert.ok(svg.includes(p.title.split(" (")[0]), p.title);
+});
+
+test("featured: the live GitHub description replaces the config text; config is only the fallback", async () => {
+  const c = await loadConfig(path.join(profile, "config.json"));
+  const fallback = await (await renderTo()).read("featured");
+  assert.match(fallback, /Deep learning framework for glioma MRI segmentation/); // config text, first letter capitalised
+  const data = { ...sampleData(c), sample: false, researchRepos: { "CancerAI-Glioma-Segmentation": { stars: 1, language: "Python", description: "A brand new description from GitHub" } } };
+  const live = await (await renderTo(data, c)).read("featured");
+  assert.match(live, />A brand new description from GitHub</);
+  assert.doesNotMatch(live, /Deep learning framework for glioma/);
+});
+
+test("no location is drawn anywhere (config, header, README)", async () => {
+  const raw = await loadRaw();
+  assert.equal(raw.location, undefined);
+  const { read, dir } = await renderTo();
+  assert.doesNotMatch(await read("header"), /Germany/);
+  assert.doesNotMatch(buildReadme(await loadConfig(path.join(profile, "config.json"))), /Germany/);
+  for (const f of await fs.readdir(dir)) assert.doesNotMatch(await fs.readFile(path.join(dir, f), "utf8"), /Germany/, f);
 });
 
 test("featured: live repo facts appear only when the API data contains the repo", async () => {
@@ -241,7 +269,7 @@ test("README: fixed order, one plain <img> per card, links row before the footer
   const c = await loadConfig(path.join(profile, "config.json"));
   const readme = buildReadme(c);
   const refs = [...readme.matchAll(/<img src="profile\/cards\/([a-z]+)-dark\.svg"/g)].map((m) => m[1]);
-  assert.deepEqual(refs, ["header", "signature", "about", "expertise", "featured", "metrics", "stack", "stats", "languages", "streak", "projects", "roadmap", "links", "footer"]);
+  assert.deepEqual(refs, ["header", "signature", "about", "expertise", "featured", "metrics", "stack", "stats", "languages", "streak", "roadmap", "links", "footer"]);
   assert.ok(readme.indexOf("<p align=\"center\">") > readme.indexOf("links-dark") && readme.indexOf("<p align=\"center\">") < readme.indexOf("footer-dark"));
   assert.ok(!/<picture|<source|<table|-light\.svg/.test(readme));
   assert.deepEqual(generators.map((g) => g.id), refs);

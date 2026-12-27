@@ -10,13 +10,12 @@ Everything below lives in `profile/config.json` and is validated on every render
 | --- | --- | --- |
 | Tech Stack (7 categories) | `skills` | Exactly the skills you list. **No proficiency levels** are stored or drawn. A chip gets a blue "used in a featured research project" marker only if a featured project lists it in `skillTags`. |
 | Research Expertise, Roadmap | `research.areas`, `research.roadmap` | Plain lists. |
-| Featured Research | `research.projects` | Title, description, tech, methods, repo name, publication status. Stars and language are read **live from GitHub** when the repo is public. |
+| Featured Research | `research.projects` (max 4) | The four public repositories. The **description is read live from GitHub** (what you see on the repo page); `config.json` text is only the fallback for local previews. Stars and language are live too. Title, tech, methods and publication status come from the config. A status pill is drawn only when a status is known. |
 | Research Metrics | GitHub API + `research.projects` | Repositories, stars and contributions come from the API. Project count = number of featured projects. |
-| More on GitHub | GitHub API | Pinned repos first, then automatic selection. Repos already featured above are excluded. |
 
 **Publication status is never inferred.** Each featured project has `publication.status` (`published`, `preprint`, `under-review`, `manuscript-draft` or `null` = not provided). The *Published papers* and *Under review* metrics show **N/A** until you set `research.statusConfirmed` to `true` (meaning: "the statuses above are complete and correct"). After that, `published` counts only with a `publication.url`; a status without evidence is rejected by validation. N/A never means zero.
 
-Descriptions of the glioma and EGFR projects were condensed from those repositories' public READMEs. Please review them. The breast-cancer histopathology project has no linked repository yet: set `repo` to the repository name when it is public.
+Tech and methods listed for each project were taken from that repository's README and dependency files; please review them. A project without a public repository can be listed with `"repo": null` (the card then says "Repository: not linked yet"). The former "More on GitHub" card has been removed from the profile; the `projects` block in the config is kept (empty) so it can be re-enabled.
 
 ## Motion, icons and performance
 
@@ -43,7 +42,7 @@ The profile is deliberately **dark-mode only**. There is exactly one SVG per car
 npm install
 npm run render    # writes profile/cards/*-dark.svg and README.md (dark mode only)
 npm run preview   # render + writes preview.html (all cards + full README on GitHub's light and dark page backgrounds)
-npm test          # 64 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
+npm test          # 67 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
 ```
 
 Without a token, everything renders with **clearly labelled sample data** (a `SAMPLE DATA` tag on every data card). Open `preview.html` to inspect the result; it is git-ignored and never published.

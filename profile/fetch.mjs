@@ -123,9 +123,6 @@ async function main() {
   }
   const raw = await fetchRaw(config.username, token, { cacheDir: path.join(here, "data/cache") });
   const data = processGitHubData({ ...raw, fetchedAt: new Date().toISOString() }, config);
-  const found = new Set(data.projects.map((p) => p.name.toLowerCase()));
-  for (const name of config.projects.pinned)
-    if (!found.has(name.toLowerCase())) console.warn(`! pinned project "${name}" is not a public, non-archived repository of ${config.username}; it was skipped and the slot auto-filled.`);
   for (const p of config.research.projects)
     if (p.repo && !data.researchRepos?.[p.repo]) console.warn(`! featured research repo "${p.repo}" is not a public repository of ${config.username}; its card shows no live stats.`);
   await fs.mkdir(path.dirname(out), { recursive: true });

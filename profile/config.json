@@ -3,7 +3,6 @@
   "name": "Mobin Zamani",
   "headline": "MOBIN",
   "subtitle": "AI Researcher | Cancer Bioinformatics | Medical AI | Python Developer",
-  "location": "Germany",
   "tagline": "EVERY CONTRIBUTION IS A SQUARE · GENERATED FROM DATA",
   "footerText": "Building something new...",
   "avatar": "avatar.jpg",
@@ -22,11 +21,7 @@
   ],
   "projects": {
     "count": 4,
-    "pinned": [
-      "skills-and-learning",
-      "NIH-ChestNet",
-      "wavelet-lung-nodule"
-    ],
+    "pinned": [],
     "keywords": [
       "cancer",
       "glioma",
@@ -41,14 +36,7 @@
       "pytorch",
       "monai"
     ],
-    "fallback": {
-      "NIH-ChestNet": {
-        "description": "Multi-Label Classification of Thoracic Pathologies using Deep Learning on NIH"
-      },
-      "wavelet-lung-nodule": {
-        "description": "Wavelet, Fourier, GLCM and center-focused spectral-anisotropy features for separating pulmonary nodules from vessels in CT slices. Classical ML (SVM, Random Forest), scan-grouped nested CV, reproducible Python pipeline, no GPU."
-      }
-    }
+    "fallback": {}
   },
   "links": [
     {
@@ -240,7 +228,7 @@
       {
         "title": "Glioma MRI Segmentation",
         "repo": "CancerAI-Glioma-Segmentation",
-        "description": "Multi-task 3D U-Net with graph message passing that segments glioma sub-regions and predicts tumour localisation from four MRI sequences. Trained on 2,032 sessions from five public cohorts and validated on the external CFB-GBM cohort.",
+        "description": "deep learning framework for glioma MRI segmentation, focusing on cross-cohort generalization and external validation across multiple independent datasets",
         "tech": [
           "Python",
           "PyTorch",
@@ -276,7 +264,7 @@
       {
         "title": "EGFR Mutation Prediction in Lung Adenocarcinoma (LUAD)",
         "repo": "egfr-luad-expression-ml",
-        "description": "Leakage-controlled machine learning for EGFR mutation prediction from lung adenocarcinoma gene expression, with nested and batch-aware validation, frozen-model testing on independent cohorts and platforms, and probability calibration.",
+        "description": "Leakage-controlled machine learning for EGFR mutation prediction from lung adenocarcinoma gene expression: nested/batch-aware validation, frozen-model external testing, calibration.",
         "tech": [
           "Python",
           "scikit-learn",
@@ -309,15 +297,54 @@
         }
       },
       {
-        "title": "Breast Cancer Histopathology Classification",
-        "repo": null,
-        "description": "Classification of breast cancer histopathology images.",
-        "tech": [],
-        "methods": [],
+        "title": "Pulmonary Nodule vs Vessel Discrimination in CT",
+        "repo": "wavelet-lung-nodule",
+        "description": "Wavelet, Fourier, GLCM and center-focused spectral-anisotropy features for separating pulmonary nodules from vessels in CT slices. Classical ML (SVM, Random Forest), scan-grouped nested CV, reproducible Python pipeline, no GPU.",
+        "tech": [
+          "Python",
+          "scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Matplotlib",
+          "SciPy",
+          "PyWavelets"
+        ],
+        "methods": [
+          "Wavelet, Fourier & GLCM features",
+          "RBF SVM and Random Forest",
+          "Scan-grouped nested CV",
+          "Bootstrap 95% CIs"
+        ],
         "skillTags": [
-          "Cancer AI",
+          "Python",
+          "Scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Matplotlib",
+          "Machine Learning",
           "Medical Image Analysis",
-          "Histopathology Image Classification"
+          "Statistical Analysis"
+        ],
+        "publication": {
+          "status": null
+        }
+      },
+      {
+        "title": "Multi-Label Thoracic Pathology Classification",
+        "repo": "NIH-ChestNet",
+        "description": "Multi-Label Classification of Thoracic Pathologies using Deep Learning on NIH",
+        "tech": [],
+        "methods": [
+          "DenseNet-121 backbone",
+          "14 chest pathologies",
+          "Grad-CAM explainability",
+          "Probability calibration",
+          "Batch inference with CSV reports"
+        ],
+        "skillTags": [
+          "Deep Learning",
+          "Medical Image Analysis",
+          "Explainable AI (XAI)"
         ],
         "publication": {
           "status": null

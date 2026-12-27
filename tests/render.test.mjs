@@ -64,10 +64,10 @@ test("sample data is labelled on every data-driven card, real data is not", asyn
   const config = await loadConfig(path.join(profile, "config.json"));
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "cards-"));
   await renderTo(dir, sampleData(config), config);
-  for (const id of ["stats", "languages", "streak", "projects"]) assert.match(await fs.readFile(path.join(dir, "cards", `${id}-dark.svg`), "utf8"), /SAMPLE DATA/, id);
+  for (const id of ["stats", "languages", "streak", "metrics"]) assert.match(await fs.readFile(path.join(dir, "cards", `${id}-dark.svg`), "utf8"), /SAMPLE DATA/, id);
   const real = { ...sampleData(config), sample: false, projects: [] };
   await renderTo(dir, real, config);
-  for (const id of ["stats", "languages", "streak", "projects"]) assert.doesNotMatch(await fs.readFile(path.join(dir, "cards", `${id}-dark.svg`), "utf8"), /SAMPLE DATA/, id);
+  for (const id of ["stats", "languages", "streak", "metrics"]) assert.doesNotMatch(await fs.readFile(path.join(dir, "cards", `${id}-dark.svg`), "utf8"), /SAMPLE DATA/, id);
 });
 
 test("missing statistics render as n/a, never as invented numbers", async () => {

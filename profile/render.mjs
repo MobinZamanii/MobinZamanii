@@ -19,13 +19,12 @@ import * as stack from "./generators/stack.mjs";
 import * as stats from "./generators/stats.mjs";
 import * as languages from "./generators/languages.mjs";
 import * as streak from "./generators/streak.mjs";
-import * as projects from "./generators/projects.mjs";
 import * as links from "./generators/links.mjs";
 import * as footer from "./generators/footer.mjs";
 
 // README order = card order.
 const links_ = links;
-export const generators = [header, signature, about, expertise, featured, metrics, stack, stats, languages, streak, projects, roadmap, links, footer];
+export const generators = [header, signature, about, expertise, featured, metrics, stack, stats, languages, streak, roadmap, links, footer];
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 /** File name of a card. The profile is dark-mode only, so there is exactly one variant per card. */
