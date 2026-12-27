@@ -2,6 +2,7 @@ import * as icons from "simple-icons";
 import { rect, text, pixelText, pixelWidth, pixelHeight, fitText, num } from "../utils/svg.mjs";
 
 export const id = "links";
+export const alt = "Contact and links";
 
 const W = 830, P = 24;
 

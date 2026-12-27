@@ -1,6 +1,7 @@
-import { rect, text, pixelText } from "../utils/svg.mjs";
+import { rect, pixelText, text, squareGroup } from "../utils/svg.mjs";
 
 export const id = "stats";
+export const alt = "GitHub statistics";
 
 const W = 830, P = 24;
 const COLS = 3, ROWS = 6;
@@ -30,11 +31,14 @@ export function build({ data, theme }) {
     const known = Number.isFinite(value);
     const n = known ? towerSquares(value) : 0;
     const tx = x + tileW - 18 - (COLS * pitch - 3), baseY = y + tileH - 18;
+    const on = [], off = [];
     for (let k = 0; k < CAP; k++) {
       const row = Math.floor(k / COLS), col = k % COLS;
-      const filled = k < n;
-      body += rect(tx + col * pitch, baseY - (row + 1) * pitch + 3, size, size, filled ? theme.shades[1 + Math.floor(row / 2)] : theme.empty, { rx: 1, cls: filled ? "a" : "", delay: filled ? 0.05 * row + i * 0.08 : null, opacity: filled ? null : 0.6 });
+      const sq = { x: tx + col * pitch, y: baseY - (row + 1) * pitch + 3, s: size };
+      if (k < n) on.push({ ...sq, fill: theme.shades[1 + Math.floor(row / 2)] });
+      else off.push({ ...sq, fill: theme.empty, opacity: 0.6 });
     }
+    body += squareGroup(off) + squareGroup(on, { cls: "r", delay: i * 0.08 });
   });
   const ny = top + 2 * tileH + gap + 28;
   body += text(P, ny, "Repositories, pull requests, issues, stars and followers are public data only.", { size: 12.5, fill: theme.muted });

@@ -1,4 +1,8 @@
 // Pure data processing: no network, no filesystem. Everything here is unit-tested.
+import { pickResearchRepos } from "./research.mjs";
+
+/** Repos already shown in the Featured Research section are not repeated in "More on GitHub". */
+export const featuredRepoNames = (config) => (config.research?.projects ?? []).map((p) => p.repo).filter(Boolean);
 
 const DAY = 86400000;
 export const dayNumber = (iso) => Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY);
@@ -111,8 +115,9 @@ export function calendarGrid(input, weeks = 53) {
 }
 
 /** Auto-select projects: pinned first, then best keyword/star/recency score. */
-export function selectProjects(repos, cfg, username = "") {
-  const eligible = repos.filter((r) => !r.isArchived && r.name.toLowerCase() !== username.toLowerCase());
+export function selectProjects(repos, cfg, username = "", exclude = []) {
+  const skip = new Set(exclude.map((n) => String(n).toLowerCase()));
+  const eligible = repos.filter((r) => !r.isArchived && r.name.toLowerCase() !== username.toLowerCase() && !skip.has(r.name.toLowerCase()));
   const byName = new Map(eligible.map((r) => [r.name.toLowerCase(), r]));
   const picked = [];
   for (const name of cfg.pinned) {
@@ -159,7 +164,8 @@ export function processGitHubData({ user, repos, calendarDays, fetchedAt }, conf
     longestStreak: streaks.longest,
     days,
     languages: [...sizes].map(([name, size]) => ({ name, size })),
-    projects: selectProjects(repos, config.projects, config.username),
+    projects: selectProjects(repos, config.projects, config.username, featuredRepoNames(config)),
+    researchRepos: pickResearchRepos(config, repos),
   };
 }
 
@@ -204,6 +210,7 @@ export function sampleData(config) {
       { name: "R", size: 200 },
       { name: "Shell", size: 100 },
     ],
+    researchRepos: {},
     projects: config.projects.pinned.slice(0, config.projects.count).map((name) => ({
       name,
       url: `https://github.com/${config.username}/${name}`,

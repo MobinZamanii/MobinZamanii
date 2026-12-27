@@ -1,6 +1,7 @@
 import { rect, text, wrapText } from "../utils/svg.mjs";
 
 export const id = "about";
+export const alt = "About me, shown as a git log";
 
 /** Deterministic 7-char "commit hash" for decoration. */
 function hash(s) {

@@ -1,8 +1,9 @@
-import { rect, text, pixelText, fitText } from "../utils/svg.mjs";
+import { rect, text, pixelText, fitText, squareGroup } from "../utils/svg.mjs";
 import { languageColor } from "../utils/colors.mjs";
 import { normalizeLanguages } from "../utils/data.mjs";
 
 export const id = "languages";
+export const alt = "Programming languages";
 
 const W = 830, P = 24;
 
@@ -12,9 +13,13 @@ export function build({ data, theme }) {
   // 100 squares; each = 1 % of language bytes (integers sum to exactly 100).
   const cells = [];
   langs.forEach((l, i) => { for (let k = 0; k < l.percent; k++) cells.push(i); });
-  for (let i = 0; i < 100; i++) {
-    const idx = cells[i];
-    body += rect(P + (i % 10) * 22, 60 + Math.floor(i / 10) * 22, 18, 18, idx === undefined ? theme.empty : languageColor(langs[idx].name), { rx: 2, cls: idx === undefined ? "" : "a", delay: idx === undefined ? null : i * 0.012, opacity: idx === undefined ? 0.6 : null });
+  for (let r = 0; r < 10; r++) {
+    const row = [];
+    for (let c = 0; c < 10; c++) {
+      const idx = cells[r * 10 + c];
+      row.push({ x: P + c * 22, y: 60 + r * 22, s: 18, fill: idx === undefined ? theme.empty : languageColor(langs[idx].name), opacity: idx === undefined ? 0.6 : undefined });
+    }
+    body += squareGroup(row, { cls: "r", delay: r * 0.06 });
   }
   if (!langs.length) body += text(300, 100, "No language data available", { size: 15, fill: theme.muted });
   langs.forEach((l, i) => {

@@ -2,6 +2,7 @@ import { rect, text, wrapText, fitText, pixelText } from "../utils/svg.mjs";
 import { languageColor } from "../utils/colors.mjs";
 
 export const id = "projects";
+export const alt = "More repositories on GitHub";
 
 const W = 830, P = 24, SANS_W = 0.58;
 
@@ -11,7 +12,7 @@ export function build({ data, theme }) {
   const rows = Math.max(1, Math.ceil(projects.length / 2));
   const unverified = projects.some((p) => p.source === "config");
   const height = top + rows * (cardH + gap) - gap + (unverified ? 46 : 24);
-  let body = rect(P, 22, 10, 10, theme.accent, { rx: 1 }) + pixelText(P + 20, 20, "SELECTED PROJECTS", { cell: 2, fill: theme.text });
+  let body = rect(P, 22, 10, 10, theme.accent, { rx: 1 }) + pixelText(P + 20, 20, "MORE ON GITHUB", { cell: 2, fill: theme.text });
   if (!projects.length) body += text(P, 90, "No public repositories found yet.", { size: 15, fill: theme.muted });
   projects.forEach((p, i) => {
     const x = P + (i % 2) * (cardW + gap), y = top + Math.floor(i / 2) * (cardH + gap);
@@ -40,7 +41,7 @@ export function build({ data, theme }) {
   if (unverified) body += text(P, height - 22, "Descriptions come from config.json and have not been checked against GitHub yet.", { size: 12.5, fill: theme.muted });
   return {
     width: W, height, body, sample: data.sample,
-    title: "Selected projects",
+    title: "More repositories on GitHub",
     desc: projects.map((p) => `${p.name}${p.description ? ": " + p.description : ""}`).join(". "),
   };
 }

@@ -9,6 +9,11 @@ import { card, validateSvg } from "./utils/svg.mjs";
 import { sampleData } from "./utils/data.mjs";
 import { loadAvatarGrid } from "./utils/pixel-grid.mjs";
 import * as header from "./generators/header.mjs";
+import * as signature from "./generators/signature.mjs";
+import * as expertise from "./generators/expertise.mjs";
+import * as featured from "./generators/featured.mjs";
+import * as metrics from "./generators/metrics.mjs";
+import * as roadmap from "./generators/roadmap.mjs";
 import * as about from "./generators/about.mjs";
 import * as stack from "./generators/stack.mjs";
 import * as stats from "./generators/stats.mjs";
@@ -18,7 +23,9 @@ import * as projects from "./generators/projects.mjs";
 import * as links from "./generators/links.mjs";
 import * as footer from "./generators/footer.mjs";
 
-export const generators = [header, about, stack, stats, languages, streak, projects, links, footer];
+// README order = card order.
+const links_ = links;
+export const generators = [header, signature, about, expertise, featured, metrics, stack, stats, languages, streak, projects, roadmap, links, footer];
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 /** File name of a card. The profile is dark-mode only, so there is exactly one variant per card. */
@@ -39,20 +46,10 @@ export async function loadData(config, dataFile = path.join(here, "data/github.j
 const img = (id, alt) => `<img src="profile/cards/${cardFile(id)}" alt="${alt}" width="100%">`;
 
 export function buildReadme(config) {
-  return (
-    [
-      img("header", `${config.name} — pixel-art profile header`),
-      img("about", "About me, shown as a git log"),
-      img("stack", "Technology stack"),
-      img("stats", "GitHub statistics"),
-      img("languages", "Programming languages"),
-      img("streak", "Contribution calendar and streaks"),
-      img("projects", "Selected projects"),
-      img("links", "Contact and links"),
-      `<p align="center">${config.links.map((l) => `<a href="${l.url}">${l.label}</a>`).join(" · ")}</p>`,
-      img("footer", "Git push footer"),
-    ].join("\n\n") + "\n"
-  );
+  const parts = generators.map((g) => img(g.id, g.id === "header" ? `${config.name} — ${g.alt}` : g.alt));
+  const links = `<p align="center">${config.links.map((l) => `<a href="${l.url}">${l.label}</a>`).join(" · ")}</p>`;
+  parts.splice(generators.indexOf(links_) + 1, 0, links);
+  return parts.join("\n\n") + "\n";
 }
 
 export async function renderAll({ config, data, outDir, readmePath, avatarFile, warnings = [] }) {
@@ -60,7 +57,7 @@ export async function renderAll({ config, data, outDir, readmePath, avatarFile, 
   const avatar = await loadAvatarGrid(avatarFile, config.avatarCrop, warnings);
   const written = [];
   for (const g of generators) {
-    const c = g.build({ config, data, theme, avatar });
+    const c = g.build({ config, data, theme, avatar, warnings });
     const svg = card({ ...c, theme });
     const name = cardFile(g.id);
     const problems = validateSvg(svg);

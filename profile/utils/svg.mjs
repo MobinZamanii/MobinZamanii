@@ -68,6 +68,43 @@ export function pixelText(x, y, s, { cell = 2, fill, anchor = "start", cls = "",
   return `<path ${attrs.join(" ")}/>`;
 }
 
+/**
+ * Squares as compact paths: one <path> per fill (and opacity), every square its own sub-path.
+ * Rounded corners come from a 1.2px round-join stroke (set by squareGroup), so each square keeps
+ * its outer size `s`. Typically 3-5x smaller than one <rect> per square.
+ * squares: [{x, y, s, fill, opacity?}]
+ */
+export function squarePaths(squares) {
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const groups = new Map();
+  for (const q of squares) {
+    const k = `${q.fill}|${q.opacity ?? ""}`;
+    if (!groups.has(k)) groups.set(k, { fill: q.fill, opacity: q.opacity, list: [] });
+    groups.get(k).list.push(q);
+  }
+  let out = "";
+  for (const g of groups.values()) {
+    let d = "", px = 0, py = 0;
+    g.list.forEach((q, i) => {
+      const x = r2(q.x + 0.6), y = r2(q.y + 0.6), w = r2(q.s - 1.2);
+      d += i === 0 ? `M${x} ${y}` : `m${r2(x - px)} ${r2(y - py)}`;
+      px = x; py = y;
+      d += `h${w}v${w}h${r2(-w)}z`;
+    });
+    out += `<path fill="${g.fill}" stroke="${g.fill}" d="${d}"${g.opacity != null ? ` opacity="${g.opacity}"` : ""}/>`;
+  }
+  return out;
+}
+
+/** A group of squarePaths with shared stroke settings and an optional fade-in class + delay. */
+export function squareGroup(squares, { cls = "", delay = null } = {}) {
+  if (!squares.length) return "";
+  const a = ['stroke-width="1.2"', 'stroke-linejoin="round"'];
+  if (cls) a.push(`class="${cls}"`);
+  if (delay !== null) a.push(`style="animation-delay:${num(delay)}s"`);
+  return `<g ${a.join(" ")}>${squarePaths(squares)}</g>`;
+}
+
 /** Card heading: a small accent square plus pixel-font title. */
 export function cardTitle(x, y, title, theme) {
   return rect(x, y + 2, 10, 10, theme.accent, { rx: 1 }) + pixelText(x + 20, y, title, { cell: 2, fill: theme.text });
@@ -100,14 +137,21 @@ export function wrapText(s, size, maxWidth, maxLines, ratio = 0.6) {
   return kept;
 }
 
+// Animations are decorative and "from"-only: the static SVG is always the complete picture, so a
+// renderer without animation support (or reduced motion) shows everything immediately.
+//  .cf = whole-card fade   .a/.r = squares/rows fade   .ic = icons fade + 4px rise (subtle)
 const STYLE = `
-@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
 @keyframes blink{50%{opacity:0}}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
-.a{animation:pop .45s ease-out backwards;transform-box:fill-box;transform-origin:center}
+.cf{animation:fade .45s ease-out backwards}
+.a,.r{animation:fade .6s ease-out backwards}
+.ic{animation:rise .7s ease-out backwards}
 .cur{animation:blink 1.1s steps(1) infinite}
 .p{animation:pulse 2.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.a,.cur,.p{animation:none}}`.trim();
+.chip:hover .cb{stroke:#36CFC4}
+@media (prefers-reduced-motion:reduce){.cf,.a,.r,.ic,.cur,.p{animation:none}}`.trim();
 
 /** Wrap a card body in a complete, self-contained SVG document. */
 export function card({ width, height, theme, title, desc, body, sample = false }) {
@@ -121,8 +165,7 @@ export function card({ width, height, theme, title, desc, body, sample = false }
     `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${theme.bgTop}"/><stop offset="1" stop-color="${theme.bg}"/></linearGradient></defs>` +
     `<style>${STYLE}</style>` +
     rect(0.5, 0.5, width - 1, height - 1, "url(#bg)", { rx: 12, stroke: theme.border }) +
-    body +
-    label +
+    `<g class="cf">${body}${label}</g>` +
     `</svg>\n`
   );
 }

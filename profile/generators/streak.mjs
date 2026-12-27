@@ -1,7 +1,8 @@
-import { rect, text, pixelText, pixelWidth } from "../utils/svg.mjs";
+import { rect, text, pixelText, pixelWidth, squareGroup } from "../utils/svg.mjs";
 import { calendarGrid, computeStreaks, contributionLevel, lastYearTotal } from "../utils/data.mjs";
 
 export const id = "streak";
+export const alt = "Contribution calendar and streaks";
 
 const W = 830, P = 24;
 
@@ -30,11 +31,14 @@ export function build({ data, theme }) {
   const gx = 58, gy = 178, pitch = (W - P - gx) / 53, size = pitch - 2.7;
   for (const m of grid.months) body += text(gx + m.col * pitch, gy - 9, m.label, { size: 11.5, fill: theme.muted });
   [["Mon", 1], ["Wed", 3], ["Fri", 5]].forEach(([d, rr]) => (body += text(P, gy + rr * pitch + size - 1, d, { size: 11.5, fill: theme.muted })));
+  const byWeek = new Map();
   for (const c of grid.cells) {
     const known = c.count !== null;
     const lvl = known ? contributionLevel(c.count, grid.max) : 0;
-    body += rect(gx + c.col * pitch, gy + c.row * pitch, size, size, theme.shades[lvl], { rx: 2, cls: known && lvl ? "a" : "", delay: known && lvl ? c.col * 0.02 : null, opacity: known ? null : 0.4 });
+    if (!byWeek.has(c.col)) byWeek.set(c.col, []);
+    byWeek.get(c.col).push({ x: gx + c.col * pitch, y: gy + c.row * pitch, s: size, fill: theme.shades[lvl], opacity: known ? undefined : 0.4 });
   }
+  for (const [col, squares] of [...byWeek].sort((a, b) => a[0] - b[0])) body += squareGroup(squares, { cls: "r", delay: col * 0.02 });
   const ly = gy + 7 * pitch + 14;
   body += text(gx, ly + 11, "Less", { size: 12, fill: theme.muted });
   theme.shades.forEach((c, i) => (body += rect(gx + 38 + i * 17, ly, 12, 12, c, { rx: 2, stroke: i === 0 ? theme.border : null })));

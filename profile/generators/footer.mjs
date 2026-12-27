@@ -1,6 +1,7 @@
 import { rect, text } from "../utils/svg.mjs";
 
 export const id = "footer";
+export const alt = "Git push footer";
 
 const W = 830, P = 24;
 

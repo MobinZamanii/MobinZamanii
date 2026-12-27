@@ -1,8 +1,9 @@
-import { rect, text, pixelText } from "../utils/svg.mjs";
+import { rect, text, pixelText, squareGroup } from "../utils/svg.mjs";
 import { layoutPixelText } from "../utils/typography.mjs";
 import { GRID, levelToColor } from "../utils/pixel-grid.mjs";
 
 export const id = "header";
+export const alt = "Pixel-art profile header";
 
 const W = 830;
 const CHIP_RATIO = 0.57; // average glyph width / font size for semibold UI fonts
@@ -11,16 +12,20 @@ export function build({ config, theme, avatar }) {
   // Portrait: 40x40 squares, one per pixel (unchanged algorithm, new palette).
   const pitch = 5.8, cell = 4.7, ax = 28, ay = 50;
   let body = pixelText(28, 22, `GITHUB PROFILE / ${config.username}`, { cell: 2, fill: theme.muted });
-  for (let y = 0; y < GRID; y++)
-    for (let x = 0; x < GRID; x++) {
-      const fill = levelToColor(avatar.levels[y * GRID + x], theme);
-      body += rect(ax + x * pitch, ay + y * pitch, cell, cell, fill, { rx: 1, cls: "a", delay: (x + y) * 0.012 });
-    }
+  for (let y = 0; y < GRID; y++) {
+    const row = [];
+    for (let x = 0; x < GRID; x++) row.push({ x: ax + x * pitch, y: ay + y * pitch, s: cell, fill: levelToColor(avatar.levels[y * GRID + x], theme) });
+    body += squareGroup(row, { cls: "r", delay: y * 0.022 }); // one fade per row: 40 animations instead of 1,600
+  }
 
   // Headline in the 5x7 pixel typeface, drawn as separate squares.
   const px = 292, py = 56, size = 12, step = 15;
-  for (const c of layoutPixelText(config.headline).cells)
-    body += rect(px + c.col * step, py + c.row * step, size, size, theme.highlight, { rx: 1.5, cls: "a", delay: 0.4 + c.col * 0.025 });
+  const cols = new Map();
+  for (const c of layoutPixelText(config.headline).cells) {
+    if (!cols.has(c.col)) cols.set(c.col, []);
+    cols.get(c.col).push({ x: px + c.col * step, y: py + c.row * step, s: size, fill: theme.highlight });
+  }
+  for (const [col, squares] of [...cols].sort((a, b) => a[0] - b[0])) body += squareGroup(squares, { cls: "r", delay: 0.4 + col * 0.025 });
 
   body += text(px, 214, config.name, { size: 30, fill: theme.text, weight: 700 });
   // contribution-scale legend, right-aligned beside the name

@@ -2,6 +2,29 @@
 
 This repository builds a GitHub profile README out of squares. Everything under `profile/cards/` and the root `README.md` is **generated** — edit `profile/config.json` or the generators, never the SVGs.
 
+## Profile content (what is real, what is configured)
+
+Everything below lives in `profile/config.json` and is validated on every render (clear error messages).
+
+| Section | Source | Notes |
+| --- | --- | --- |
+| Tech Stack (7 categories) | `skills` | Exactly the skills you list. **No proficiency levels** are stored or drawn. A chip gets a blue "used in a featured research project" marker only if a featured project lists it in `skillTags`. |
+| Research Expertise, Roadmap | `research.areas`, `research.roadmap` | Plain lists. |
+| Featured Research | `research.projects` | Title, description, tech, methods, repo name, publication status. Stars and language are read **live from GitHub** when the repo is public. |
+| Research Metrics | GitHub API + `research.projects` | Repositories, stars and contributions come from the API. Project count = number of featured projects. |
+| More on GitHub | GitHub API | Pinned repos first, then automatic selection. Repos already featured above are excluded. |
+
+**Publication status is never inferred.** Each featured project has `publication.status` (`published`, `preprint`, `under-review`, `manuscript-draft` or `null` = not provided). The *Published papers* and *Under review* metrics show **N/A** until you set `research.statusConfirmed` to `true` (meaning: "the statuses above are complete and correct"). After that, `published` counts only with a `publication.url`; a status without evidence is rejected by validation. N/A never means zero.
+
+Descriptions of the glioma and EGFR projects were condensed from those repositories' public READMEs. Please review them. The breast-cancer histopathology project has no linked repository yet: set `repo` to the repository name when it is public.
+
+## Motion, icons and performance
+
+- **Animation** is fade-only and short: the whole card fades in over 0.45 s, squares fade in rows/columns, and logos fade with a 4 px rise. No scaling, no looping decoration (except the terminal cursor and the footer progress bar). Every animation uses a "from" keyframe only, so the static SVG is always complete; `prefers-reduced-motion` turns all of it off. All delays are ≤ 2 s (tested).
+- **Icons** are Simple Icons paths drawn inline, so they cannot fail to load. Each chip has one fixed 16 px slot: logo, a one-letter pixel monogram (tools without a logo), or a square marker (concepts). A configured icon name that does not exist falls back to a monogram and prints a warning during render.
+- **Size:** squares are written as compact grouped paths, one path per colour (header 198 KB → ~70 KB). Budget enforced by tests: every card ≤ 100 KB, all cards ≤ 450 KB.
+- **GitHub limits:** README images are static. Hover effects and tooltips (`<title>`) work only when an SVG is opened directly, never inside the README, so proficiency or descriptions on hover cannot be shown there. Because README HTML cannot reserve image height, a small layout shift while images load is unavoidable; the single-card fade keeps it from flickering.
+
 ## Dark mode only
 
 The profile is deliberately **dark-mode only**. There is exactly one SVG per card (`profile/cards/<card>-dark.svg`) and `README.md` references them with plain `<img>` tags: no `<picture>`, no `prefers-color-scheme` sources, no light variants. The cards carry their own dark-navy background, so they appear as dark cards on both GitHub's light and dark page themes. Every render deletes stale `*.svg` files in `profile/cards/` (for example old `*-light.svg` files), so the committed set always matches the README. Colours live in `profile/utils/colors.mjs` (a single `theme` object).
@@ -20,7 +43,7 @@ The profile is deliberately **dark-mode only**. There is exactly one SVG per car
 npm install
 npm run render    # writes profile/cards/*-dark.svg and README.md (dark mode only)
 npm run preview   # render + writes preview.html (all cards + full README on GitHub's light and dark page backgrounds)
-npm test          # 43 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
+npm test          # 64 tests: streaks, language maths, SVG validity, determinism, README paths, mocked API, colour contrast, text overflow
 ```
 
 Without a token, everything renders with **clearly labelled sample data** (a `SAMPLE DATA` tag on every data card). Open `preview.html` to inspect the result; it is git-ignored and never published.

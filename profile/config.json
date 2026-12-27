@@ -2,12 +2,17 @@
   "username": "MobinZamanii",
   "name": "Mobin Zamani",
   "headline": "MOBIN",
-  "subtitle": "AI & Machine Learning | Bioinformatics | Cancer Research",
+  "subtitle": "AI Researcher | Cancer Bioinformatics | Medical AI | Python Developer",
   "location": "Germany",
   "tagline": "EVERY CONTRIBUTION IS A SQUARE · GENERATED FROM DATA",
   "footerText": "Building something new...",
   "avatar": "avatar.jpg",
-  "avatarCrop": { "left": 125, "top": 20, "width": 160, "height": 160 },
+  "avatarCrop": {
+    "left": 125,
+    "top": 20,
+    "width": 160,
+    "height": 160
+  },
   "bio": [
     "Researching AI applications in cancer analysis",
     "Developing reproducible machine learning pipelines",
@@ -15,34 +20,315 @@
     "Building open-source research software",
     "Started with biology; expanding into computer engineering and AI"
   ],
-  "stack": [
-    { "label": "Python", "icon": "siPython" },
-    { "label": "PyTorch", "icon": "siPytorch" },
-    { "label": "TensorFlow", "icon": "siTensorflow" },
-    { "label": "Keras", "icon": "siKeras" },
-    { "label": "scikit-learn", "icon": "siScikitlearn" },
-    { "label": "NumPy", "icon": "siNumpy" },
-    { "label": "Pandas", "icon": "siPandas" },
-    { "label": "Matplotlib", "glyph": "MP" },
-    { "label": "Biopython", "glyph": "BP" },
-    { "label": "Git", "icon": "siGit" },
-    { "label": "GitHub", "icon": "siGithub" },
-    { "label": "Linux/Win", "icon": "siLinux" }
-  ],
   "projects": {
     "count": 4,
-    "pinned": ["CancerAI-Glioma-Segmentation", "egfr-luad", "skills-and-learning", "NIH-ChestNet"],
-    "keywords": ["cancer", "glioma", "tumor", "medical", "mri", "segmentation", "bioinformatics", "genom", "machine learning", "deep learning", "pytorch", "monai"],
+    "pinned": [
+      "skills-and-learning",
+      "NIH-ChestNet",
+      "wavelet-lung-nodule"
+    ],
+    "keywords": [
+      "cancer",
+      "glioma",
+      "tumor",
+      "medical",
+      "mri",
+      "segmentation",
+      "bioinformatics",
+      "genom",
+      "machine learning",
+      "deep learning",
+      "pytorch",
+      "monai"
+    ],
     "fallback": {
-      "CancerAI-Glioma-Segmentation": { "description": "Reproducible glioma MRI segmentation and external validation.", "language": "Python" },
-      "egfr-luad": { "description": "Methodological evaluation of gene-expression models for EGFR mutation prediction.", "language": "Python" },
-      "skills-and-learning": { "description": "Structured, project-based learning resources for AI and computational biology.", "language": "Jupyter Notebook" },
-      "NIH-ChestNet": { "description": "Multi-Label Classification of Thoracic Pathologies using Deep Learning on NIH" }
+      "NIH-ChestNet": {
+        "description": "Multi-Label Classification of Thoracic Pathologies using Deep Learning on NIH"
+      },
+      "wavelet-lung-nodule": {
+        "description": "Wavelet, Fourier, GLCM and center-focused spectral-anisotropy features for separating pulmonary nodules from vessels in CT slices. Classical ML (SVM, Random Forest), scan-grouped nested CV, reproducible Python pipeline, no GPU."
+      }
     }
   },
   "links": [
-    { "label": "GitHub", "url": "https://github.com/MobinZamanii", "icon": "siGithub" },
-    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/mobin-zamani-2b269837a/", "glyph": "IN" },
-    { "label": "Email", "url": "mailto:mobinZ2014@gmail.com", "icon": "siGmail" }
-  ]
+    {
+      "label": "GitHub",
+      "url": "https://github.com/MobinZamanii",
+      "icon": "siGithub"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/mobin-zamani-2b269837a/",
+      "glyph": "IN"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:mobinZ2014@gmail.com",
+      "icon": "siGmail"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Programming Languages",
+      "items": [
+        {
+          "label": "Python",
+          "icon": "siPython"
+        },
+        {
+          "label": "R",
+          "icon": "siR"
+        },
+        {
+          "label": "JavaScript",
+          "icon": "siJavascript"
+        },
+        {
+          "label": "SQL",
+          "glyph": "S"
+        }
+      ]
+    },
+    {
+      "category": "AI & Machine Learning",
+      "items": [
+        {
+          "label": "Machine Learning"
+        },
+        {
+          "label": "Deep Learning"
+        },
+        {
+          "label": "Artificial Intelligence"
+        },
+        {
+          "label": "Scikit-learn",
+          "icon": "siScikitlearn"
+        }
+      ]
+    },
+    {
+      "category": "Deep Learning Frameworks",
+      "items": [
+        {
+          "label": "PyTorch",
+          "icon": "siPytorch"
+        },
+        {
+          "label": "TensorFlow",
+          "icon": "siTensorflow"
+        },
+        {
+          "label": "Keras",
+          "icon": "siKeras"
+        }
+      ]
+    },
+    {
+      "category": "Bioinformatics & Genomics",
+      "items": [
+        {
+          "label": "Genomics"
+        },
+        {
+          "label": "Transcriptomics"
+        },
+        {
+          "label": "Gene Expression Analysis"
+        },
+        {
+          "label": "Differential Expression Analysis"
+        },
+        {
+          "label": "Biopython",
+          "glyph": "B"
+        },
+        {
+          "label": "Bioconductor",
+          "glyph": "B"
+        },
+        {
+          "label": "PyDESeq2",
+          "glyph": "D"
+        }
+      ]
+    },
+    {
+      "category": "Medical AI & Imaging",
+      "items": [
+        {
+          "label": "Cancer AI"
+        },
+        {
+          "label": "Medical Image Analysis"
+        },
+        {
+          "label": "MRI Segmentation"
+        },
+        {
+          "label": "Histopathology Image Classification"
+        },
+        {
+          "label": "Explainable AI (XAI)"
+        },
+        {
+          "label": "Clinical Data Analysis"
+        }
+      ]
+    },
+    {
+      "category": "Data Science & Visualization",
+      "items": [
+        {
+          "label": "NumPy",
+          "icon": "siNumpy"
+        },
+        {
+          "label": "Pandas",
+          "icon": "siPandas"
+        },
+        {
+          "label": "Matplotlib",
+          "glyph": "M"
+        },
+        {
+          "label": "Data Visualization"
+        },
+        {
+          "label": "Statistical Analysis"
+        }
+      ]
+    },
+    {
+      "category": "Development Tools",
+      "items": [
+        {
+          "label": "Git",
+          "icon": "siGit"
+        },
+        {
+          "label": "GitHub",
+          "icon": "siGithub"
+        },
+        {
+          "label": "Docker",
+          "icon": "siDocker"
+        },
+        {
+          "label": "Linux",
+          "icon": "siLinux"
+        },
+        {
+          "label": "VS Code",
+          "glyph": "V"
+        }
+      ]
+    }
+  ],
+  "research": {
+    "areas": [
+      "Cancer Bioinformatics",
+      "Computational Oncology",
+      "Medical Artificial Intelligence",
+      "Genomics & Transcriptomics",
+      "AI-driven Disease Prediction",
+      "Explainable AI in Healthcare",
+      "Computational Biology"
+    ],
+    "statusConfirmed": false,
+    "projects": [
+      {
+        "title": "Glioma MRI Segmentation",
+        "repo": "CancerAI-Glioma-Segmentation",
+        "description": "Multi-task 3D U-Net with graph message passing that segments glioma sub-regions and predicts tumour localisation from four MRI sequences. Trained on 2,032 sessions from five public cohorts and validated on the external CFB-GBM cohort.",
+        "tech": [
+          "Python",
+          "PyTorch",
+          "MONAI",
+          "NumPy",
+          "Pandas",
+          "Matplotlib"
+        ],
+        "methods": [
+          "Residual 3D U-Net",
+          "Graph message passing",
+          "Multi-task learning",
+          "Dice + CE loss",
+          "External validation (CFB-GBM)"
+        ],
+        "skillTags": [
+          "Python",
+          "PyTorch",
+          "NumPy",
+          "Pandas",
+          "Matplotlib",
+          "Deep Learning",
+          "Cancer AI",
+          "Medical Image Analysis",
+          "MRI Segmentation",
+          "Explainable AI (XAI)",
+          "Statistical Analysis"
+        ],
+        "publication": {
+          "status": null
+        }
+      },
+      {
+        "title": "EGFR Mutation Prediction in Lung Adenocarcinoma (LUAD)",
+        "repo": "egfr-luad-expression-ml",
+        "description": "Leakage-controlled machine learning for EGFR mutation prediction from lung adenocarcinoma gene expression, with nested and batch-aware validation, frozen-model testing on independent cohorts and platforms, and probability calibration.",
+        "tech": [
+          "Python",
+          "scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Matplotlib"
+        ],
+        "methods": [
+          "Nested, batch-aware validation",
+          "Leave-one-batch-out CV",
+          "Frozen-model external testing",
+          "Calibration",
+          "Hallmark pathway analysis"
+        ],
+        "skillTags": [
+          "Python",
+          "Scikit-learn",
+          "NumPy",
+          "Pandas",
+          "Matplotlib",
+          "Machine Learning",
+          "Cancer AI",
+          "Gene Expression Analysis",
+          "Transcriptomics",
+          "Statistical Analysis"
+        ],
+        "publication": {
+          "status": "manuscript-draft",
+          "source": "repository README"
+        }
+      },
+      {
+        "title": "Breast Cancer Histopathology Classification",
+        "repo": null,
+        "description": "Classification of breast cancer histopathology images.",
+        "tech": [],
+        "methods": [],
+        "skillTags": [
+          "Cancer AI",
+          "Medical Image Analysis",
+          "Histopathology Image Classification"
+        ],
+        "publication": {
+          "status": null
+        }
+      }
+    ],
+    "roadmap": [
+      "AI for Cancer Research",
+      "Multimodal Medical AI",
+      "Computational Genomics",
+      "Explainable Clinical AI"
+    ]
+  }
 }
